@@ -31,5 +31,9 @@ export const gallery = [
     id: 8,
     image: "/trips/trip8.jpeg",
   },
+  {
+    id: 9,
+    image: "/trips/trip9.jpeg",
+  },
   
 ];
