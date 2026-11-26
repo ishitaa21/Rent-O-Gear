@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCart } from "../context/CartContext";
+// import { useCart } from "../context/CartContext";
 
 const ImageGallery = ({ item }) => {
   const [index, setIndex] = useState(0);
@@ -44,9 +44,8 @@ const ImageGallery = ({ item }) => {
 const ProductModal = ({ product, onClose }) => {
   if (!product) return null;
 
+  /* --- COMMENTED OUT FOR LATER E-COMMERCE UPDATE ---
   const { addToCart } = useCart();
-  
-  // Track configurations individually for each sub-item using its unique ID string
   const [itemConfigurations, setItemConfigurations] = useState({});
 
   const handleConfigChange = (itemId, key, value) => {
@@ -64,13 +63,11 @@ const ProductModal = ({ product, onClose }) => {
   const handleAddClick = (item) => {
     const config = itemConfigurations[item.id];
     
-    // Safety guard to make sure users can't add an incomplete choice
     if (!config?.size || !config?.startDate || !config?.endDate) {
       alert("Please specify a valid Size, Start Date, and End Date first.");
       return;
     }
 
-    // Use live Firestore pricePerDay if available, otherwise fallback cleanly
     const numericPrice = item.pricePerDay 
       ? Number(item.pricePerDay)
       : item.price 
@@ -90,6 +87,12 @@ const ProductModal = ({ product, onClose }) => {
 
     alert(`${product.name} (${item.brand}) added to your rental cart!`);
   };
+  ---------------------------------------------------- */
+
+  const handleWhatsAppEnquiry = (item) => {
+    const message = `Hi, I want to rent ${product.name} (${item.brand}). Is it available?`;
+    window.open(`https://wa.me/919123894013?text=${encodeURIComponent(message)}`, "_blank");
+  };
 
   return (
     <div className="fixed inset-0 bg-black/85 flex justify-center items-center z-50 p-4 backdrop-blur-sm">
@@ -101,9 +104,11 @@ const ProductModal = ({ product, onClose }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {product.items.map((item) => {
+            /* --- COMMENTED OUT FOR LATER ---
             const currentConfig = itemConfigurations[item.id] || {};
             const isConfigComplete = currentConfig.size && currentConfig.startDate && currentConfig.endDate;
             const isOutOfStock = item.available === false || item.stock === 0;
+            ---------------------------------- */
 
             return (
               <div key={item.id} className="bg-gray-800/50 p-4 rounded-xl border border-gray-700/50 flex flex-col justify-between">
@@ -113,14 +118,9 @@ const ProductModal = ({ product, onClose }) => {
                   <div className="mt-4 space-y-4">
                     <div className="flex justify-between items-center">
                       <p className="text-lg font-semibold text-white">{item.brand}</p>
-                      {isOutOfStock && (
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 font-semibold">
-                          Rented Out
-                        </span>
-                      )}
                     </div>
 
-                    {/* Size Selector System */}
+                    {/* --- COMMENTED OUT SIZE & DATE SELECTORS FOR LATER ---
                     <div>
                       <p className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-2 text-left">Select Size</p>
                       <div className="flex gap-1.5 flex-wrap">
@@ -128,12 +128,11 @@ const ProductModal = ({ product, onClose }) => {
                           <button
                             key={sz}
                             type="button"
-                            disabled={isOutOfStock}
                             onClick={() => handleConfigChange(item.id, "size", sz)}
                             className={`w-9 h-9 rounded-md text-xs font-bold transition border ${
                               currentConfig.size === sz
                                 ? "bg-yellow-400 text-black border-yellow-400"
-                                : "bg-gray-900 text-white border-gray-700 hover:border-yellow-400 disabled:opacity-40"
+                                : "bg-gray-900 text-white border-gray-700 hover:border-yellow-400"
                             }`}
                           >
                             {sz}
@@ -142,48 +141,39 @@ const ProductModal = ({ product, onClose }) => {
                       </div>
                     </div>
 
-                    {/* Rental Date Window Selectors */}
                     <div className="grid grid-cols-2 gap-2 text-left">
                       <div>
                         <p className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">From</p>
                         <input
                           type="date"
-                          disabled={isOutOfStock}
                           min={new Date().toISOString().split("T")[0]}
                           value={currentConfig.startDate || ""}
                           onChange={(e) => handleConfigChange(item.id, "startDate", e.target.value)}
-                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white disabled:opacity-40"
+                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white"
                         />
                       </div>
                       <div>
                         <p className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">To</p>
                         <input
                           type="date"
-                          disabled={isOutOfStock}
                           min={currentConfig.startDate || new Date().toISOString().split("T")[0]}
                           value={currentConfig.endDate || ""}
                           onChange={(e) => handleConfigChange(item.id, "endDate", e.target.value)}
-                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white disabled:opacity-40"
+                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white"
                         />
                       </div>
                     </div>
+                    ------------------------------------------------------ */}
                   </div>
                 </div>
 
-                {/* Interactive Dynamic Form Button */}
+                {/* Enquire on WhatsApp Button */}
                 <button
                   type="button"
-                  disabled={isOutOfStock}
-                  onClick={() => handleAddClick(item)}
-                  className={`mt-5 w-full py-3 rounded-lg font-bold transition uppercase text-xs tracking-wider ${
-                    isOutOfStock
-                      ? "bg-red-500/20 text-red-400 cursor-not-allowed"
-                      : isConfigComplete
-                      ? "bg-yellow-400 text-black hover:bg-yellow-500"
-                      : "bg-gray-700 text-gray-400 cursor-not-allowed"
-                  }`}
+                  onClick={() => handleWhatsAppEnquiry(item)}
+                  className="mt-5 w-full py-3 rounded-lg font-bold transition uppercase text-xs tracking-wider bg-yellow-400 text-black hover:bg-yellow-500"
                 >
-                  {isOutOfStock ? "Out of Stock" : isConfigComplete ? "Add to Cart" : "Select Options"}
+                  Enquire on WhatsApp
                 </button>
               </div>
             );
