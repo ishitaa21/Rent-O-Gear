@@ -70,10 +70,12 @@ const ProductModal = ({ product, onClose }) => {
       return;
     }
 
-    // CRASH-PROOF PRICE EXTRACTION: Checks if item.price exists, otherwise defaults to 250
-    const numericPrice = item.price 
+    // Use live Firestore pricePerDay if available, otherwise fallback cleanly
+    const numericPrice = item.pricePerDay 
+      ? Number(item.pricePerDay)
+      : item.price 
       ? parseInt(item.price.replace(/[^0-9]/g, ""), 10) 
-      : 250;
+      : 0;
 
     addToCart({
       id: item.id,
@@ -101,6 +103,7 @@ const ProductModal = ({ product, onClose }) => {
           {product.items.map((item) => {
             const currentConfig = itemConfigurations[item.id] || {};
             const isConfigComplete = currentConfig.size && currentConfig.startDate && currentConfig.endDate;
+            const isOutOfStock = item.available === false || item.stock === 0;
 
             return (
               <div key={item.id} className="bg-gray-800/50 p-4 rounded-xl border border-gray-700/50 flex flex-col justify-between">
@@ -108,9 +111,13 @@ const ProductModal = ({ product, onClose }) => {
                   <ImageGallery item={item} />
                   
                   <div className="mt-4 space-y-4">
-                    <div className="flex justify-between items-baseline">
+                    <div className="flex justify-between items-center">
                       <p className="text-lg font-semibold text-white">{item.brand}</p>
-                      <p className="text-yellow-400 font-bold text-lg">{item.price || "₹250/day"}</p>
+                      {isOutOfStock && (
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 font-semibold">
+                          Rented Out
+                        </span>
+                      )}
                     </div>
 
                     {/* Size Selector System */}
@@ -121,11 +128,12 @@ const ProductModal = ({ product, onClose }) => {
                           <button
                             key={sz}
                             type="button"
+                            disabled={isOutOfStock}
                             onClick={() => handleConfigChange(item.id, "size", sz)}
                             className={`w-9 h-9 rounded-md text-xs font-bold transition border ${
                               currentConfig.size === sz
                                 ? "bg-yellow-400 text-black border-yellow-400"
-                                : "bg-gray-900 text-white border-gray-700 hover:border-yellow-400"
+                                : "bg-gray-900 text-white border-gray-700 hover:border-yellow-400 disabled:opacity-40"
                             }`}
                           >
                             {sz}
@@ -140,20 +148,22 @@ const ProductModal = ({ product, onClose }) => {
                         <p className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">From</p>
                         <input
                           type="date"
+                          disabled={isOutOfStock}
                           min={new Date().toISOString().split("T")[0]}
                           value={currentConfig.startDate || ""}
                           onChange={(e) => handleConfigChange(item.id, "startDate", e.target.value)}
-                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white"
+                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white disabled:opacity-40"
                         />
                       </div>
                       <div>
                         <p className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">To</p>
                         <input
                           type="date"
+                          disabled={isOutOfStock}
                           min={currentConfig.startDate || new Date().toISOString().split("T")[0]}
                           value={currentConfig.endDate || ""}
                           onChange={(e) => handleConfigChange(item.id, "endDate", e.target.value)}
-                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white"
+                          className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs focus:outline-none focus:border-yellow-400 text-white disabled:opacity-40"
                         />
                       </div>
                     </div>
@@ -163,14 +173,17 @@ const ProductModal = ({ product, onClose }) => {
                 {/* Interactive Dynamic Form Button */}
                 <button
                   type="button"
+                  disabled={isOutOfStock}
                   onClick={() => handleAddClick(item)}
                   className={`mt-5 w-full py-3 rounded-lg font-bold transition uppercase text-xs tracking-wider ${
-                    isConfigComplete
+                    isOutOfStock
+                      ? "bg-red-500/20 text-red-400 cursor-not-allowed"
+                      : isConfigComplete
                       ? "bg-yellow-400 text-black hover:bg-yellow-500"
                       : "bg-gray-700 text-gray-400 cursor-not-allowed"
                   }`}
                 >
-                  {isConfigComplete ? "Add to Cart" : "Select Options"}
+                  {isOutOfStock ? "Out of Stock" : isConfigComplete ? "Add to Cart" : "Select Options"}
                 </button>
               </div>
             );
